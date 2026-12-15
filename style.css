@@ -415,3 +415,94 @@ h2 {
     }
   }
 }
+.chapters,
+#devices {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.chapters {
+  margin-bottom: 12px;
+}
+.chapters button {
+  font-size: 14px;
+  padding-inline: 10px;
+}
+#devices:empty {
+  display: none;
+}
+#devices {
+  font-size: 14px;
+  color: #ffefd6;
+  text-shadow: 0 2px 3px #291637;
+}
+#devices b {
+  color: #ff9edc;
+}
+#devices .gate b {
+  color: #a1efff;
+}
+#tiles button.suggest {
+  outline: 3px dashed #fff296;
+  outline-offset: -4px;
+  background: #ffda5866;
+}
+body.extended #room {
+  width: min(98vw, 900px, calc((100svh - 382px) * 1.714));
+}
+body.extended.dual #room {
+  width: min(98vw, 860px, calc((100svh - 445px) * 1.714));
+}
+@media (max-width: 650px) {
+  #devices {
+    font-size: 12px;
+  }
+  #tasks {
+    flex-wrap: wrap;
+    max-width: 98vw;
+    gap: 5px;
+  }
+  #tasks time {
+    padding-right: 4px;
+  }
+  .goal {
+    gap: 2px;
+  }
+  .chapters button,
+  .actions button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  dialog {
+    padding: 18px 12px;
+  }
+}
+#redo svg {
+  transform: scaleX(-1);
+}
+#devices .red {
+  color: #ff7896;
+}
+#devices .blue {
+  color: #70eaff;
+}
+.chapters {
+  gap: 5px;
+}
+.chapters button {
+  flex: 1;
+  padding-inline: 2px;
+}
+@media (min-width: 651px) and (max-width: 740px) {
+  .tools button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 365px) {
+  #stock canvas {
+    display: none;
+  }
+  .tools {
+    gap: 2px;
+  }
+}

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>借光事务所 · 老街的六封委托</title>
+  <title>借光事务所 · 老街的十八封委托</title>
   <link rel="stylesheet" href="style.css" />
   <canvas id="sky" aria-hidden="true"></canvas>
   <header>
@@ -19,6 +19,7 @@
       <button id="next" data-icon="next" aria-label="下一关"></button>
     </div>
     <div id="tasks"></div>
+    <div id="devices"></div>
     <div id="room">
       <canvas id="board" width="336" height="196"></canvas>
       <div id="tiles"></div>
@@ -27,6 +28,7 @@
     <div class="tools">
       <div id="stock"></div>
       <button id="undo" data-icon="undo">撤销</button>
+      <button id="redo" data-icon="undo">重做</button>
       <button id="reset" data-icon="reset">重置</button>
       <button id="hint" data-icon="hint">提示</button>
       <button id="send" data-icon="mail">交付</button>

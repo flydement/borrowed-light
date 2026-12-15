@@ -56,7 +56,7 @@ const dialog = $('dialog'),
   tiles = $('#tiles'),
   reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const key = 'borrowed-light-v1'
-let state = { done: [], level: 0, m: {}, mute: false }
+let state = { done: [], level: 0, m: {}, mute: false, drafts: {} }
 try {
   Object.assign(state, JSON.parse(localStorage.getItem(key)))
 } catch {}
@@ -68,11 +68,13 @@ function save() {
 let level = state.level,
   l = levels[level],
   m = state.m,
-  slot = 0,
+  slot = state.drafts[level]?.slot ?? 0,
   selected = null,
   historyList = [],
+  redoList = [],
   results,
   drag,
+  preview,
   finish = false,
   start = 0,
   synth
@@ -153,52 +155,77 @@ $('#audio').onclick = () => {
 $('#help').onclick = () =>
   show(
     '借光师手册',
-    '点地板放下镜子，再点镜子转向。拖动镜子可以换位置，也可以点下方的「移动」或「收回」。<p>让阳光穿过所有太阳标记，避开月亮标记。家具会挡光。目标出现绿色对勾时，就满足了这一项。</p>点击关卡名阅读来信。第四关起，可点按或滑动时间预览，两段时间共用一套镜子。',
+    '点地板放下镜子，再点镜子转向。拖动镜子可以换位置，也可以点下方的「移动」或「收回」。<p>让阳光穿过所有太阳标记，避开月亮标记。家具会挡光。目标出现绿色对勾时，就满足了这一项。</p>点击关卡名阅读来信。有两段时间时，点击或滑动预览，两个时段共用一套镜子。<p>粉色分光晶会让光继续直行，同时沿白线反射另一束。蓝色星门成对出现，光从另一扇门沿原方向射出。</p>红圆、蓝方滤片会替换光的颜色。紫藤会吸收抵达的光，需要同时收到红光和蓝光，已收到的标记会变白。<p>拖动时可预览各时段，松手确认。切关保留摆法。用 Ctrl 或 ⌘ 加 Z 撤销，加 Shift 重做。</p>',
     [['开始借光']],
   )
 $('#title').onclick = () => show('第 ' + (level + 1) + ' 封委托 · ' + l.title, l.letter, [['收好来信']])
-$('#hint').onclick = () =>
-  show('一点提示', l.hint, [
-    ['再试一次'],
+function number(i) {
+  return String(i + 1).padStart(2, '0')
+}
+function locationText(i) {
+  return '第 ' + (Math.floor(i / 7) + 1) + ' 行第 ' + ((i % 7) + 1) + ' 列'
+}
+function tip() {
+  if (results.every((r) => r.ok)) return show('阳光已送达', '已经满足全部条件，可以交付啦。')
+  const best = Light.closest(l, m)
+  const extra = l.free.find((i) => m[i] && !best[i])
+  const rotate = l.free.find((i) => m[i] && best[i] && m[i] !== best[i])
+  const add = l.free.find((i) => !m[i] && best[i])
+  const i = extra ?? rotate ?? add
+  const instruction =
+    extra !== undefined
+      ? '收回这里的镜子'
+      : rotate !== undefined
+        ? '把这里的镜子转一次'
+        : '在这里放一面 ' + (best[i] === 1 ? '╲' : '╱') + ' 镜子'
+  show('下一步', locationText(i) + '，' + instruction + '。', [
+    ['标出位置', () => tiles.querySelector('[data-i="' + i + '"]')?.classList.add('suggest')],
     [
-      '查看摆法',
+      '完整摆法',
       () =>
         show(
-          '从左到右数七列',
-          Object.entries(l.solution)
-            .map(
-              ([i, d]) =>
-                '第 ' +
-                (Math.floor(i / 7) + 1) +
-                ' 行，第 ' +
-                ((i % 7) + 1) +
-                ' 列　' +
-                (d === 1 ? '╲' : '╱'),
-            )
+          '参考摆法',
+          Object.entries(best)
+            .map(([k, d]) => locationText(+k) + '　' + (d === 1 ? '╲' : '╱'))
             .join('<br>'),
-          [['知道了']],
         ),
     ],
   ])
-function change(n) {
+}
+$('#hint').onclick = () => show('一点提示', l.hint, [['再试一次'], ['只看下一步', tip]])
+function change(n, replay = false) {
   level = n
   l = levels[n]
-  m = {}
-  slot = 0
+  const draft = !replay && state.drafts[n]
+  m = draft?.m ?? {}
+  slot = draft?.slot ?? 0
+  drag = preview = null
   selected = null
   historyList = []
+  redoList = []
   finish = false
   render()
 }
 $('#prev').onclick = () => change(level - 1)
 $('#next').onclick = () => change(level + 1)
-function collection() {
-  show('老街委托簿　' + state.done.length + ' / 6', '<div class="building"></div>')
+function collection(page = Math.floor(level / 6)) {
+  show(
+    '老街委托簿　' + state.done.length + ' / ' + levels.length,
+    '<div class="chapters"></div><div class="building"></div>',
+  )
+  ;['老街日常', '星光来信', '海边染坊'].forEach((text, j) => {
+    const b = document.createElement('button')
+    b.textContent = text
+    b.className = page === j ? 'primary' : ''
+    b.onclick = () => collection(j)
+    $('.chapters').append(b)
+  })
   levels.forEach((v, i) => {
+    if (Math.floor(i / 6) !== page) return
     const b = document.createElement('button'),
       done = state.done.includes(i)
     b.innerHTML =
-      '<canvas width="336" height="196"></canvas>' + (done ? '✓ ' : '0' + (i + 1) + ' ') + v.title
+      '<canvas width="336" height="196"></canvas>' + (done ? '✓ ' : '') + number(i) + ' ' + v.title
     if (done) b.className = 'done'
     $('.building').append(b)
     scene(
@@ -216,20 +243,20 @@ function collection() {
     b.onclick = () =>
       done
         ? show(v.title + ' · 回信', v.reply, [
-            ['重玩', () => change(i)],
-            ['返回', collection],
+            ['重玩', () => change(i, true)],
+            ['返回', () => collection(page)],
           ])
         : (dialog.close(), i !== level && change(i))
   })
 }
-$('#levels').onclick = collection
+$('#levels').onclick = () => collection()
 function paint(ms) {
   scene(
     board,
     l,
-    m,
+    preview ?? m,
     l.times[slot],
-    results[slot],
+    preview ? trace(l, l.times[slot], preview) : results[slot],
     selected,
     finish,
     reduce.matches ? 1800 : ms - start,
@@ -239,48 +266,15 @@ function paint(ms) {
 function render() {
   document.body.classList.toggle('dual', l.times.length === 2)
   results = l.times.map((t) => trace(l, t, m))
+  state.drafts[level] = { m, slot }
   Object.assign(state, { level, m })
   save()
   $('#prev').disabled = level === 0
-  $('#next').disabled = level === 5
-  $('#title').innerHTML = '<b>0' + (level + 1) + '</b>' + l.title + icon('mail')
-  const t = l.times[slot],
-    r = results[slot]
-  let tasks = '<time>' + t.hour + '</time>'
-  for (const i of [...t.need, ...t.avoid]) {
-    const avoid = t.avoid.includes(i),
-      ok = r.lit.has(i) !== avoid
-    tasks +=
-      '<span class="goal ' +
-      (ok ? 'ok' : avoid ? 'bad' : '') +
-      '">' +
-      icon(ok ? 'check' : avoid ? 'moon' : 'sun') +
-      (avoid ? '避开' : '照亮') +
-      l.objects[i] +
-      '</span>'
-  }
-  $('#tasks').innerHTML = tasks
-  $('#times').replaceChildren()
-  if (l.times.length > 1)
-    l.times.forEach((v, i) => {
-      let b = document.createElement('button')
-      b.innerHTML = '<canvas width="70" height="30"></canvas>' + v.hour + (results[i].ok ? ' ✓' : '')
-      if (i === slot) b.className = 'active'
-      b.onclick = () => {
-        slot = i
-        render()
-      }
-      $('#times').append(b)
-      ctx = b.firstChild.getContext('2d')
-      box(0, 0, 70, 30, ink)
-      for (let k of l.walls) box((k % 7) * 10, Math.floor(k / 7) * 10, 9, 9, wood)
-      for (let k of v.need) box((k % 7) * 10 + 2, Math.floor(k / 7) * 10 + 2, 6, 6, '#68d9b1')
-      for (let k of v.avoid) box((k % 7) * 10 + 2, Math.floor(k / 7) * 10 + 2, 6, 6, '#eb6159')
-      results[i].path.forEach(([x, y], j, p) => {
-        if (j) line(p[j - 1][0] * 10 + 5, p[j - 1][1] * 10 + 5, x * 10 + 5, y * 10 + 5, gold, 2)
-      })
-    })
+  $('#next').disabled = level === levels.length - 1
+  $('#title').innerHTML = '<b>' + number(level) + '</b>' + l.title + icon('mail')
+  updatePaths(results)
   const left = l.max - Object.keys(m).length
+  $('#redo').disabled = !redoList.length
   $('#stock strong').textContent = left + '/' + l.max
   $('#undo').disabled = !historyList.length
   $('#reset').disabled = left === l.max
@@ -325,9 +319,82 @@ function render() {
     }
   paint(performance.now())
 }
+function updatePaths(view) {
+  const t = l.times[slot],
+    r = view[slot]
+  let tasks = '<time>' + t.hour + '</time>'
+  for (const i of [...t.need, ...t.avoid]) {
+    const avoid = t.avoid.includes(i),
+      ok = r.satisfied.has(i)
+    const need = l.colors[i]
+    const missing = need & ~r.received[i]
+    const label = !need
+      ? avoid
+        ? '避开'
+        : '照亮'
+      : ok
+        ? '已点亮'
+        : ['', '缺红光', '缺蓝光', '缺红蓝'][missing] + ' · '
+    tasks +=
+      '<span class="goal ' +
+      (ok ? 'ok' : avoid ? 'bad' : '') +
+      '">' +
+      icon(ok ? 'check' : avoid ? 'moon' : 'sun') +
+      label +
+      l.objects[i] +
+      '</span>'
+  }
+  $('#tasks').innerHTML = tasks
+  const devices = []
+  if (Object.keys(l.filters).length) {
+    devices.push('<span><b class="red">●</b> 红光　<b class="blue">■</b> 蓝光</span>')
+    devices.push(t.need.some((i) => l.colors[i] === 3) ? '紫藤吸收红蓝两束光' : '滤片会改变光色')
+  } else {
+    if (l.prism !== undefined) devices.push('<span><b>◆</b> 分光晶 · 直行并反射</span>')
+    if (l.gates.length) devices.push('<span class="gate"><b>◎</b> 星门 · 原方向穿出</span>')
+  }
+  $('#devices').innerHTML = devices.join('')
+  document.body.classList.toggle('extended', devices.length > 0)
+  $('main').inert = finish
+  $('header').inert = finish
+  $('#times').replaceChildren()
+  if (l.times.length > 1)
+    l.times.forEach((v, i) => {
+      let b = document.createElement('button')
+      b.innerHTML = '<canvas width="70" height="30"></canvas>' + v.hour + (view[i].ok ? ' ✓' : '')
+      if (i === slot) b.className = 'active'
+      b.onclick = () => {
+        slot = i
+        render()
+      }
+      $('#times').append(b)
+      ctx = b.firstChild.getContext('2d')
+      box(0, 0, 70, 30, ink)
+      for (let k of l.walls) box((k % 7) * 10, Math.floor(k / 7) * 10, 9, 9, wood)
+      for (let k of v.need) box((k % 7) * 10 + 2, Math.floor(k / 7) * 10 + 2, 6, 6, '#68d9b1')
+      for (let k of v.avoid) box((k % 7) * 10 + 2, Math.floor(k / 7) * 10 + 2, 6, 6, '#eb6159')
+      for (const k of [...l.gates, l.prism].filter((k) => k !== undefined))
+        box((k % 7) * 10 + 2, Math.floor(k / 7) * 10 + 2, 6, 6, k === l.prism ? '#ff84ca' : '#67cdff')
+      for (const [k, c] of Object.entries(l.filters))
+        box((k % 7) * 10 + 2, Math.floor(k / 7) * 10 + 2, 6, 6, c === 1 ? '#ff4566' : '#15bcff')
+      for (const segment of view[i].paths)
+        segment.forEach(([x, y], j, p) => {
+          if (j)
+            line(
+              p[j - 1][0] * 10 + 5,
+              p[j - 1][1] * 10 + 5,
+              x * 10 + 5,
+              y * 10 + 5,
+              [gold, '#ff4566', '#15bcff'][segment.color],
+              2,
+            )
+        })
+    })
+}
 let moving = false
 function edit(fn, i) {
   historyList.push(m)
+  redoList = []
   m = { ...m }
   fn(m)
   selected = i
@@ -358,9 +425,21 @@ tiles.onpointermove = (e) => {
   $('.over')?.classList.remove('over')
   const b = under(e)
   if (b?.dataset.i) b.classList.add('over')
+  const j = Number(b?.dataset.i)
+  if (drag.target === j) return
+  drag.target = j
+  preview = null
+  if (m[drag.i] && l.free.includes(j) && !m[j]) {
+    preview = { ...m, [j]: m[drag.i] }
+    delete preview[drag.i]
+  }
+  updatePaths(preview ? l.times.map((t) => trace(l, t, preview)) : results)
+  paint(performance.now())
 }
 tiles.onpointercancel = () => {
-  drag = null
+  if (preview) updatePaths(results)
+  drag = preview = null
+  paint(performance.now())
   $('.over')?.classList.remove('over')
 }
 tiles.onpointerup = (e) => {
@@ -379,11 +458,20 @@ $('#times').onpointerup = (e) => {
     render()
   }
 }
-$('#undo').onclick = () => {
-  m = historyList.pop()
+function travel(from, to) {
+  if (!from.length || drag || finish) return
+  to.push(m)
+  m = from.pop()
   selected = null
   render()
 }
+$('#undo').onclick = () => travel(historyList, redoList)
+$('#redo').onclick = () => travel(redoList, historyList)
+document.addEventListener('keydown', (e) => {
+  if (dialog.open || finish || drag || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return
+  e.preventDefault()
+  $(e.shiftKey ? '#redo' : '#undo').click()
+})
 $('#reset').onclick = () =>
   edit((a) => {
     for (let k in a) delete a[k]
@@ -406,7 +494,9 @@ $('#send').onclick = () => {
       if (!finish || level !== n) return
       show(l.title + ' · 回信', l.reply, [
         ['委托簿', collection],
-        level < 5 ? ['下一关', () => change(level + 1)] : ['再玩一次', () => change(level)],
+        level < levels.length - 1
+          ? ['下一关', () => change(level + 1)]
+          : ['再玩一次', () => change(level, true)],
       ])
     },
     reduce.matches ? 50 : level === 5 ? 1900 : 950,

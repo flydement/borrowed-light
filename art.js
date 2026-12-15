@@ -145,7 +145,26 @@ function backdrop(n) {
   // Timber shell and wallpaper
   frame(14, 12, 308, 176, '#783642')
   frame(21, 17, 294, 164, '#623652')
-  const paper = ['#8b4f58', '#497368', '#523d6c', '#ac653f', '#466180', '#8b4f58'][n]
+  const paper = [
+    '#8b4f58',
+    '#497368',
+    '#523d6c',
+    '#ac653f',
+    '#466180',
+    '#8b4f58',
+    '#397675',
+    '#534273',
+    '#4b6878',
+    '#815071',
+    '#46736b',
+    '#443873',
+    '#306382',
+    '#aa5661',
+    '#466790',
+    '#79568a',
+    '#386980',
+    '#654f89',
+  ][n]
   for (let i = 0; i < 28; i++) {
     box(27 + i * 10, 20, 9, 55, paper)
     box(27 + i * 10, 20, 1, 55, '#ffb38d33')
@@ -168,14 +187,14 @@ function backdrop(n) {
   grad(105, 37, 18, 18, ['#9066a2', '#ffac73'])
   oval(116, 43, 3, 3, '#ffe79c')
   for (let j = 0; j < 18; j++) box(105 + j, 54, 1, -Math.floor(6 + Math.sin(j * 0.55) * 3), '#4b3a64')
-  if (n === 1) {
+  if (n === 1 || n === 6 || n === 8 || n === 10) {
     frame(136, 59, 72, 7, wood)
     for (let i = 0; i < 4; i++) {
       plant(146 + i * 17, 60, 0.8)
       for (let j = 0; j < 3; j++)
         oval(141 + i * 17 + j * 5, 42 + rand(6), 2, 2, ['#ff7491', '#ffdd75', '#ffdabe'][i % 3])
     }
-  } else if (n === 2) {
+  } else if (n === 2 || n === 7 || n === 11) {
     frame(138, 25, 69, 41, '#8c4250')
     box(142, 29, 61, 31, '#302945')
     for (let i = 0; i < 33; i++) box(143 + rand(59), 30 + rand(27), 1, 1, cream)
@@ -203,6 +222,24 @@ function backdrop(n) {
       box(x + 1, 28, 14, 25, ['#dc7f74', '#ffe1b4', '#739da5', '#8574ac'][j])
       box(x + 1, 46, 14, 2, cream)
       box(x + 6, 24, 3, 7, wood)
+    }
+  }
+  if (n >= 12) {
+    frame(137, 25, 71, 41, '#b26e58')
+    grad(141, 29, 63, 32, ['#433972', '#fb8b8a', '#ffd887'])
+    oval(174, 46, 8, 8, cream)
+    for (let j = 0; j < 4; j++)
+      for (let x = 0; x < 63; x++) {
+        const y = 47 + j * 4 + Math.round(Math.sin((x + j * 6) / 5) * 1.5)
+        box(141 + x, y, 1, 62 - y, ['#ae78ac', '#667ac2', '#4663a2', '#35437b'][j])
+        if (x > 26 + j && x < 38 - j && x % 3) box(141 + x, y, 1, 1, gold)
+      }
+    for (let x of [142, 199]) {
+      box(x, 28, 2, 12, ink)
+      oval(x + 1, 41, 4, 5, ink)
+      oval(x + 1, 41, 3, 4, '#ff5b61')
+      box(x + 1, 40, 1, 4, cream)
+      box(x + 1, 46, 1, 4, gold)
     }
   }
   // Clock
@@ -326,7 +363,103 @@ function cat(x, y, stretch) {
   ctx.restore()
 }
 function object(x, y, name, lit, finish, roomIndex, msCat) {
-  if (name === '猫垫') {
+  if (name === '海螺') {
+    oval(x, y + 8, 16, 6, ink)
+    oval(x, y + 7, 14, 5, '#5487bc')
+    for (let i = 0; i < 4; i++) {
+      oval(x + 8 - i * 5, y + 3 - i * 3, 7 - i, 8 - i, ink)
+      oval(x + 8 - i * 5, y + 2 - i * 3, 6 - i, 7 - i, lit ? '#94fbff' : '#8abbe9')
+      box(x + 6 - i * 5, y - 3 - i * 2, 3, 2, cream)
+    }
+    oval(x + 9, y + 4, 4, 5, '#4b548e')
+  } else if (name === '灯笼') {
+    frame(x - 8, y - 16, 16, 32, wood)
+    oval(x, y, 14, 12, ink)
+    oval(x, y, 12, 10, lit ? '#ff8951' : '#ba364b')
+    for (const k of [-7, 0, 7]) box(x + k, y - 9, 2, 19, lit ? cream : '#f96655')
+    box(x - 2, y + 14, 4, 4, gold)
+  } else if (name === '紫藤') {
+    frame(x - 17, y - 15, 34, 6, wood)
+    for (let j = -2; j <= 2; j++) {
+      const a = x + j * 6
+      oval(a, y - 12, 5, 3, '#387965')
+      for (let k = 0; k < 6 - Math.abs(j); k++) {
+        const b = y - 8 + k * 4
+        oval(a, b, 4, 4, ink)
+        oval(a, b, 3, 3, lit ? ['#c784ff', '#ffb3fa'][k % 2] : '#75619f')
+        box(a - 2, b - 2, 2, 1, lit ? cream : '#ba9be3')
+      }
+    }
+  } else if (name === '雏菊' || name === '铃兰') {
+    plant(x, y + 12, 0.93)
+    for (let j = -1; j <= 1; j++) {
+      const a = x + 8 * j,
+        b = y - 11 + 5 * Math.abs(j)
+      oval(a, b, 5, 5, ink)
+      if (name === '海螺') {
+        oval(x, y + 8, 16, 6, ink)
+        oval(x, y + 7, 14, 5, '#5487bc')
+        for (let i = 0; i < 4; i++) {
+          oval(x + 8 - i * 5, y + 3 - i * 3, 7 - i, 8 - i, ink)
+          oval(x + 8 - i * 5, y + 2 - i * 3, 6 - i, 7 - i, lit ? '#94fbff' : '#8abbe9')
+          box(x + 6 - i * 5, y - 3 - i * 2, 3, 2, cream)
+        }
+        oval(x + 9, y + 4, 4, 5, '#4b548e')
+      } else if (name === '灯笼') {
+        frame(x - 8, y - 16, 16, 32, wood)
+        oval(x, y, 14, 12, ink)
+        oval(x, y, 12, 10, lit ? '#ff8951' : '#ba364b')
+        for (const k of [-7, 0, 7]) box(x + k, y - 9, 2, 19, lit ? cream : '#f96655')
+        box(x - 2, y + 14, 4, 4, gold)
+      } else if (name === '紫藤') {
+        frame(x - 17, y - 15, 34, 6, wood)
+        for (let j = -2; j <= 2; j++) {
+          const a = x + j * 6
+          oval(a, y - 12, 5, 3, '#387965')
+          for (let k = 0; k < 6 - Math.abs(j); k++) {
+            const b = y - 8 + k * 4
+            oval(a, b, 4, 4, ink)
+            oval(a, b, 3, 3, lit ? ['#c784ff', '#ffb3fa'][k % 2] : '#75619f')
+            box(a - 2, b - 2, 2, 1, lit ? cream : '#ba9be3')
+          }
+        }
+      } else if (name === '雏菊') {
+        for (let k = 0; k < 6; k++)
+          oval(a + 3 * Math.cos(k * 1.047), b + 3 * Math.sin(k * 1.047), 2, 2, '#fff9cf')
+        oval(a, b, 2, 2, '#ff903e')
+      } else {
+        oval(a, b, 4, 4, '#b29bff')
+        box(a - 4, b + 1, 9, 3, '#ffdeff')
+        box(a, b + 4, 1, 2, cream)
+      }
+    }
+  } else if (name === '街灯' || name === '星灯') {
+    frame(x - 10, y + 8, 20, 7, wood)
+    box(x - 2, y - 2, 5, 13, ink)
+    const c = lit ? '#ffef89' : '#a093c9'
+    if (name === '街灯') {
+      frame(x - 9, y - 12, 19, 18, c)
+      line(x - 11, y - 12, x, y - 18, ink, 3)
+      line(x, y - 18, x + 10, y - 12, ink, 3)
+      box(x - 1, y - 10, 2, 14, wood)
+    } else
+      for (const [size, color] of [
+        [14, ink],
+        [11, c],
+      ]) {
+        for (let j = 0; j < 5; j++) {
+          const a = (j * 2 * Math.PI) / 5
+          for (let k = 0; k <= size; k++)
+            oval(
+              Math.round(x + k * Math.sin(a)),
+              Math.round(y - 3 - k * Math.cos(a)),
+              Math.floor((size - k) * 0.55),
+              Math.floor((size - k) * 0.55),
+              color,
+            )
+        }
+      }
+  } else if (name === '猫垫') {
     oval(x, y + 6, 19, 10, ink)
     oval(x, y + 5, 18, 9, '#cc4544')
     oval(x, y + 4, 16, 7, '#ffad6a')
@@ -410,34 +543,98 @@ function scene(canvas, l, m, t, res, selected, finish, ms, roomIndex) {
     box(x - 4, y - 14, 9, 28, s === t ? '#fff294' : '#67568d')
     box(x - 4, y, 9, 2, '#ce7b4c')
   }
-  for (let i in l.objects) object(...cell(+i), l.objects[i], res.lit.has(+i), finish, roomIndex, ms)
-  const path = res.path.map(pos)
-  path[0][0] += t.dir === 0 ? -24 : 24
-  ctx.globalCompositeOperation = 'lighter'
-  for (let j = 1; j < path.length; j++) {
-    let [x, y] = path[j - 1],
-      [a, b] = path[j]
-    for (let [w, c] of [
+  for (let i in l.objects)
+    object(
+      ...cell(+i),
+      l.objects[i],
+      l.colors[i] ? res.satisfied.has(+i) : res.lit.has(+i),
+      finish,
+      roomIndex,
+      ms,
+    )
+  const rays = [
+    [
       [20, '#ff70001c'],
       [12, '#ffa00032'],
       [6, '#ffb00064'],
       [2, '#fff595'],
-    ])
-      box(
-        Math.min(x, a) - (a === x ? w / 2 : 0),
-        Math.min(y, b) - (b === y ? w / 2 : 0),
-        Math.abs(x - a) || w,
-        Math.abs(b - y) || w,
-        c,
-      )
-    let len = Math.abs(a - x) + Math.abs(b - y)
-    for (let k = 0; k < len; k += 12) {
-      let f = ((k + ms / 55) % len) / len
-      box(x + (a - x) * f + rand(5) - 2, y + (b - y) * f + rand(15) - 7, 1 + rand(2), 1, cream)
+    ],
+    [
+      [21, '#fd145533'],
+      [12, '#fc155475'],
+      [6, '#ff3053'],
+      [2, '#ffcebd'],
+    ],
+    [
+      [21, '#00afff33'],
+      [12, '#00aaff77'],
+      [6, '#109dff'],
+      [2, '#b7ffff'],
+    ],
+  ]
+  for (const segment of res.paths) {
+    const path = segment.map(pos)
+    if (segment === res.paths[0]) path[0][0] += t.dir === 0 ? -24 : 24
+    ctx.globalCompositeOperation = segment.color ? 'source-over' : 'lighter'
+    for (let j = 1; j < path.length; j++) {
+      let [x, y] = path[j - 1],
+        [a, b] = path[j]
+      for (let [w, c] of rays[segment.color])
+        box(
+          Math.min(x, a) - (a === x ? w / 2 : 0),
+          Math.min(y, b) - (b === y ? w / 2 : 0),
+          Math.abs(x - a) || w,
+          Math.abs(b - y) || w,
+          c,
+        )
+      let len = Math.abs(a - x) + Math.abs(b - y)
+      for (let k = 0; k < len; k += 12) {
+        let f = ((k + ms / 55) % len) / len
+        box(x + (a - x) * f + rand(5) - 2, y + (b - y) * f + rand(15) - 7, 1 + rand(2), 1, cream)
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over'
+    if (segment === res.paths[0]) glow(...path[0], 39, '#ffcf35b5')
+  }
+  for (const [k, color] of Object.entries(l.filters)) {
+    const [x, y] = cell(+k)
+    frame(x - 12, y - 13, 25, 27, color === 1 ? '#c32951' : '#2159bd')
+    frame(x - 9, y - 10, 19, 21, color === 1 ? '#ff4566' : '#15bcff')
+    if (color === 1) oval(x, y, 5, 5, cream)
+    else box(x - 5, y - 5, 11, 11, cream)
+    if (res.lit.has(+k)) glow(x, y, 21, color === 1 ? '#ff496a66' : '#23cfff77')
+  }
+  if (l.prism !== undefined) {
+    const [x, y] = cell(l.prism)
+    for (const [size, color] of [
+      [16, ink],
+      [14, '#ffdc9d'],
+      [12, '#aa479f'],
+      [9, '#f887cd'],
+    ]) {
+      for (let j = -size; j <= size; j++)
+        box(x - size + Math.abs(j), y + j, 2 * (size - Math.abs(j)) + 1, 1, color)
+    }
+    line(x - 7, y - 7 * l.slope, x + 6, y + 6 * l.slope, ink, 3)
+    line(x - 7, y - 7 * l.slope, x + 6, y + 6 * l.slope, '#fff5ef', 2)
+    if (res.lit.has(l.prism)) glow(x, y, 20, '#ff84ca70')
+  }
+  for (const k of l.gates) {
+    const [x, y] = cell(k)
+    const active = res.lit.has(k)
+    oval(x, y, 13, 16, ink)
+    oval(x, y, 11, 14, '#537ed5')
+    oval(x, y, 9, 12, active ? '#89ffff' : '#85c9fe')
+    oval(x, y, 7, 10, '#342a69')
+    for (let j = 0; j < 3; j++) {
+      const a = j * 2.094 + ms / 550
+      box(x + 9 * Math.cos(a) - 1, y + 12 * Math.sin(a) - 1, 3, 3, cream)
+    }
+    if (active) {
+      glow(x, y, 24, '#44ddff88')
+      oval(x, y, 3, 4, cream)
     }
   }
-  ctx.globalCompositeOperation = 'source-over'
-  glow(...path[0], 39, '#ffcf35b5')
   for (let i in m) {
     const [x, y] = cell(+i),
       d = m[i]
@@ -454,7 +651,7 @@ function scene(canvas, l, m, t, res, selected, finish, ms, roomIndex) {
   for (let i of [...t.need, ...t.avoid]) {
     let [x, y] = cell(i),
       avoid = t.avoid.includes(i),
-      lit = res.lit.has(i)
+      lit = avoid ? res.lit.has(i) : res.satisfied.has(i)
     if (lit && !avoid) glow(x, y, 30, '#ffda5873')
     if (finish) continue
     y -= 21
@@ -463,6 +660,18 @@ function scene(canvas, l, m, t, res, selected, finish, ms, roomIndex) {
     if (lit !== avoid) {
       line(x - 3, y, x - 1, y + 2, cream, 2)
       line(x - 1, y + 2, x + 3, y - 3, cream, 2)
+    } else if (l.colors[i]) {
+      const mask = l.colors[i]
+      if (mask & 1) {
+        const a = x - (mask === 3 ? 4 : 0)
+        oval(a, y, 5, 5, ink)
+        oval(a, y, 4, 4, res.received[i] & 1 ? cream : '#ff3861')
+      }
+      if (mask & 2) {
+        const a = x + (mask === 3 ? 4 : 0)
+        box(a - 5, y - 5, 11, 11, ink)
+        box(a - 4, y - 4, 9, 9, res.received[i] & 2 ? cream : '#20c4ff')
+      }
     } else if (avoid) {
       box(x - 1, y - 4, 2, 5, cream)
       box(x - 1, y + 2, 2, 2, cream)
