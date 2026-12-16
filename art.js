@@ -164,6 +164,12 @@ function backdrop(n) {
     '#79568a',
     '#386980',
     '#654f89',
+    '#476565',
+    '#805349',
+    '#455474',
+    '#724672',
+    '#415c50',
+    '#52466d',
   ][n]
   for (let i = 0; i < 28; i++) {
     box(27 + i * 10, 20, 9, 55, paper)
@@ -224,7 +230,7 @@ function backdrop(n) {
       box(x + 6, 24, 3, 7, wood)
     }
   }
-  if (n >= 12) {
+  if (n >= 12 && n < 18) {
     frame(137, 25, 71, 41, '#b26e58')
     grad(141, 29, 63, 32, ['#433972', '#fb8b8a', '#ffd887'])
     oval(174, 46, 8, 8, cream)
@@ -240,6 +246,25 @@ function backdrop(n) {
       oval(x + 1, 41, 3, 4, '#ff5b61')
       box(x + 1, 40, 1, 4, cream)
       box(x + 1, 46, 1, 4, gold)
+    }
+  }
+  if (n >= 18) {
+    frame(137, 25, 71, 41, '#9e5d35')
+    box(141, 29, 63, 32, '#2b364e')
+    for (const [x, y, r] of [
+      [151, 41, 8],
+      [163, 53, 6],
+      [190, 44, 11],
+      [173, 36, 5],
+    ]) {
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4
+        box(x + r * Math.cos(a) - 2, y + r * Math.sin(a) - 2, 4, 4, gold)
+      }
+      oval(x, y, r, r, '#cb7c42')
+      oval(x, y, r - 2, r - 2, '#ffce77')
+      oval(x, y, r - 4, r - 4, '#72383b')
+      box(x - 1, y - 1, 3, 3, cream)
     }
   }
   // Clock
@@ -540,7 +565,7 @@ function scene(canvas, l, m, t, res, selected, finish, ms, roomIndex) {
     let [x, y] = cell(s.src)
     x += s.dir === 0 ? -25 : 25
     frame(x - 7, y - 17, 15, 34, wood)
-    box(x - 4, y - 14, 9, 28, s === t ? '#fff294' : '#67568d')
+    box(x - 4, y - 14, 9, 28, s.src === t.src ? '#fff294' : '#67568d')
     box(x - 4, y, 9, 2, '#ce7b4c')
   }
   for (let i in l.objects)
@@ -634,6 +659,31 @@ function scene(canvas, l, m, t, res, selected, finish, ms, roomIndex) {
       glow(x, y, 24, '#44ddff88')
       oval(x, y, 3, 4, cream)
     }
+  }
+  if (l.clock !== undefined) {
+    const [x, y] = cell(l.clock)
+    oval(x, y, 17, 17, ink)
+    oval(x, y, 15, 15, '#ffb045')
+    oval(x, y, 13, 13, '#18565a')
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6
+      box(x + 11 * Math.cos(a) - 1, y + 11 * Math.sin(a) - 1, 2, 2, cream)
+    }
+    for (const [width, c] of [
+      [7, ink],
+      [5, '#5cebd9'],
+      [1, '#ffffff'],
+    ])
+      line(
+        x - 8 - (width >> 1),
+        y - 8 * t.turn - (width >> 1),
+        x + 8 - (width >> 1),
+        y + 8 * t.turn - (width >> 1),
+        c,
+        width,
+      )
+    oval(x, y, 3, 3, ink)
+    oval(x, y, 2, 2, gold)
   }
   for (let i in m) {
     const [x, y] = cell(+i),

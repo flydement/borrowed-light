@@ -506,3 +506,23 @@ body.extended.dual #room {
     gap: 2px;
   }
 }
+.clockLabel {
+  color: #b8fff1;
+}
+@media (max-width: 520px) {
+  .chapters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #times.three button {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+  }
+  #times.three {
+    gap: 5px;
+  }
+  #devices {
+    gap: 6px;
+  }
+}

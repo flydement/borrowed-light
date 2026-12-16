@@ -72,3 +72,19 @@ assert.deepEqual(
   finale.times.map((t) => trace(finale, t, morning).ok),
   [true, false],
 )
+
+// A clock takes no inventory slot and its orientation is owned by the time, not by the player.
+for (const l of levels.filter((v) => v.clock !== undefined)) {
+  assert(!l.free.includes(l.clock))
+  assert.equal(new Set(l.times.map((t) => t.turn)).size, 2)
+  for (const t of l.times) assert(trace(l, t, l.solution).lit.has(l.clock), l.title)
+  assert(
+    l.times.some((t) => !trace(l, { ...t, turn: -t.turn }, l.solution).ok),
+    l.title,
+  )
+}
+const day = levels[23]
+assert.deepEqual(
+  day.times.map((t) => trace(day, t, { 3: -1, 17: 1, 19: -1 }).ok),
+  [true, false, false],
+)

@@ -155,7 +155,7 @@ $('#audio').onclick = () => {
 $('#help').onclick = () =>
   show(
     '借光师手册',
-    '点地板放下镜子，再点镜子转向。拖动镜子可以换位置，也可以点下方的「移动」或「收回」。<p>让阳光穿过所有太阳标记，避开月亮标记。家具会挡光。目标出现绿色对勾时，就满足了这一项。</p>点击关卡名阅读来信。有两段时间时，点击或滑动预览，两个时段共用一套镜子。<p>粉色分光晶会让光继续直行，同时沿白线反射另一束。蓝色星门成对出现，光从另一扇门沿原方向射出。</p>红圆、蓝方滤片会替换光的颜色。紫藤会吸收抵达的光，需要同时收到红光和蓝光，已收到的标记会变白。<p>拖动时可预览各时段，松手确认。切关保留摆法。用 Ctrl 或 ⌘ 加 Z 撤销，加 Shift 重做。</p>',
+    '点地板放下镜子，再点镜子转向。拖动镜子可以换位置，也可以点下方的「移动」或「收回」。<p>让阳光穿过所有太阳标记，避开月亮标记。家具会挡光。目标出现绿色对勾时，就满足了这一项。</p>点击关卡名阅读来信。点击时段或按左右方向键预览，所有时段共用一套镜子。铜钟里的镜子按时刻表自动转向，不可移动。<p>粉色分光晶会让光继续直行，同时沿白线反射另一束。蓝色星门成对出现，光从另一扇门沿原方向射出。</p>红圆、蓝方滤片会替换光的颜色。紫藤会吸收抵达的光，需要同时收到红光和蓝光，已收到的标记会变白。<p>拖动时可预览各时段，松手确认。切关保留摆法。用 Ctrl 或 ⌘ 加 Z 撤销，加 Shift 重做。</p>',
     [['开始借光']],
   )
 $('#title').onclick = () => show('第 ' + (level + 1) + ' 封委托 · ' + l.title, l.letter, [['收好来信']])
@@ -213,7 +213,7 @@ function collection(page = Math.floor(level / 6)) {
     '老街委托簿　' + state.done.length + ' / ' + levels.length,
     '<div class="chapters"></div><div class="building"></div>',
   )
-  ;['老街日常', '星光来信', '海边染坊'].forEach((text, j) => {
+  ;['老街日常', '星光来信', '海边染坊', '钟楼一日'].forEach((text, j) => {
     const b = document.createElement('button')
     b.textContent = text
     b.className = page === j ? 'primary' : ''
@@ -264,7 +264,7 @@ function paint(ms) {
   )
 }
 function render() {
-  document.body.classList.toggle('dual', l.times.length === 2)
+  document.body.classList.toggle('dual', l.times.length > 1)
   results = l.times.map((t) => trace(l, t, m))
   state.drafts[level] = { m, slot }
   Object.assign(state, { level, m })
@@ -348,20 +348,27 @@ function updatePaths(view) {
   const devices = []
   if (Object.keys(l.filters).length) {
     devices.push('<span><b class="red">●</b> 红光　<b class="blue">■</b> 蓝光</span>')
-    devices.push(t.need.some((i) => l.colors[i] === 3) ? '紫藤吸收红蓝两束光' : '滤片会改变光色')
+    if (!t.turn)
+      devices.push(t.need.some((i) => l.colors[i] === 3) ? '紫藤吸收红蓝两束光' : '滤片会改变光色')
   } else {
     if (l.prism !== undefined) devices.push('<span><b>◆</b> 分光晶 · 直行并反射</span>')
     if (l.gates.length) devices.push('<span class="gate"><b>◎</b> 星门 · 原方向穿出</span>')
   }
+  if (t.turn)
+    devices.unshift(
+      '<span class="clockLabel">' + (t.turn === 1 ? '╲' : '╱') + ' 铜钟镜 · 随时间转向</span>',
+    )
   $('#devices').innerHTML = devices.join('')
   document.body.classList.toggle('extended', devices.length > 0)
   $('main').inert = finish
   $('header').inert = finish
+  $('#times').classList.toggle('three', l.times.length === 3)
   $('#times').replaceChildren()
   if (l.times.length > 1)
     l.times.forEach((v, i) => {
       let b = document.createElement('button')
       b.innerHTML = '<canvas width="70" height="30"></canvas>' + v.hour + (view[i].ok ? ' ✓' : '')
+      b.setAttribute('aria-pressed', String(i === slot))
       if (i === slot) b.className = 'active'
       b.onclick = () => {
         slot = i
@@ -377,6 +384,11 @@ function updatePaths(view) {
         box((k % 7) * 10 + 2, Math.floor(k / 7) * 10 + 2, 6, 6, k === l.prism ? '#ff84ca' : '#67cdff')
       for (const [k, c] of Object.entries(l.filters))
         box((k % 7) * 10 + 2, Math.floor(k / 7) * 10 + 2, 6, 6, c === 1 ? '#ff4566' : '#15bcff')
+      if (v.turn) {
+        const x = (l.clock % 7) * 10 + 5,
+          y = Math.floor(l.clock / 7) * 10 + 5
+        line(x - 4, y - v.turn * 4, x + 3, y + v.turn * 3, '#6affdf', 2)
+      }
       for (const segment of view[i].paths)
         segment.forEach(([x, y], j, p) => {
           if (j)
@@ -450,12 +462,20 @@ tiles.onpointerup = (e) => {
   if (i === j) tap(i)
   else if (m[i] && l.free.includes(j) && !m[j]) moveTo(i, j)
 }
+function shiftTime(delta) {
+  if (l.times.length < 2 || finish || drag || dialog.open) return
+  slot = Math.max(0, Math.min(l.times.length - 1, slot + delta))
+  render()
+}
+document.addEventListener('keydown', (e) => {
+  if (!e.altKey && !e.metaKey && !e.ctrlKey && ['ArrowLeft', 'ArrowRight'].includes(e.key))
+    shiftTime(e.key === 'ArrowLeft' ? -1 : 1)
+})
 let tx
 $('#times').onpointerdown = (e) => (tx = e.clientX)
 $('#times').onpointerup = (e) => {
   if (Math.abs(tx - e.clientX) > 20) {
-    slot = e.clientX < tx ? 1 : 0
-    render()
+    shiftTime(e.clientX < tx ? 1 : -1)
   }
 }
 function travel(from, to) {
@@ -483,6 +503,16 @@ $('#send').onclick = () => {
   start = performance.now()
   if (!state.done.includes(level)) state.done.push(level)
   if (level === 5) slot = 1
+  const replayDay = l.clock !== undefined && !reduce.matches
+  if (replayDay) {
+    slot = 0
+    for (let i = 1; i < l.times.length; i++)
+      setTimeout(() => {
+        slot = i
+        render()
+        sound(660 + i * 110)
+      }, i * 720)
+  }
   render()
   ;[523, 659, 784, 1047].forEach((f, i) => setTimeout(() => sound(f, 0.65), i * 120))
   if (level === 0 || level === 5) {
@@ -499,7 +529,7 @@ $('#send').onclick = () => {
           : ['再玩一次', () => change(level, true)],
       ])
     },
-    reduce.matches ? 50 : level === 5 ? 1900 : 950,
+    reduce.matches ? 50 : replayDay ? l.times.length * 720 : level === 5 ? 1900 : 950,
   )
 }
 sky()
